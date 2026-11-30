@@ -1074,6 +1074,4 @@ screened on a mission where things go wrong.
 Last checked 2026-11-30, against the binary sync of humble, jazzy, kilted (active until its EOL is
 announced) and lyrical, and rosdistro for rolling (no synced binaries for its platform yet).
 
-| Gate | Used in | Provided by | First version | Added | In all active distros |
-|---|---|---|---|---|---|
-| `MP2P_ICP_HAS_MATCHING_DISTANCE_PROFILE` | `module/src/CtMapMatcher.cpp` | mp2p_icp | 2.13.0 | 2026-09-10 | yes: ready to remove |
+None.

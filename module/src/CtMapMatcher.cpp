@@ -15,6 +15,7 @@
  */
 #include "CtMapMatcher.h"
 
+#include <mp2p_icp/MatchingDistanceProfile.h>
 #include <mrpt/core/exceptions.h>
 
 #include <algorithm>
@@ -350,7 +351,6 @@ void CtMapMatcher::match(
   if (profiler) tleNN.emplace(*profiler, "match.nnSearchCov2Cov");
   mp2p_icp::MatchedPointWithCovList pairings;
 
-#if defined(MP2P_ICP_HAS_MATCHING_DISTANCE_PROFILE)
   mp2p_icp::MatchingDistanceProfile profile(params.matchThreshold);
   if (params.matchThresholdFar > 0) {
     profile.far = params.matchThresholdFar;
@@ -358,10 +358,6 @@ void CtMapMatcher::match(
     profile.width = params.matchTransitionWidth;
   }
   map_->nn_search_cov2cov(*local, mrpt::poses::CPose3D::Identity(), profile, pairings);
-#else
-  map_->nn_search_cov2cov(
-    *local, mrpt::poses::CPose3D::Identity(), params.matchThreshold, pairings);
-#endif
 
   if (tleNN) tleNN.reset();
 
