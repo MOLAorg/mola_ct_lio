@@ -27,6 +27,8 @@ Every analytic Jacobian has a finite-difference test. Do not change one
 without running it: an error there degrades the trajectory silently instead
 of failing.
 
+- **Compatibility gates:** when code is gated by a header check, feature macro or version test (`__has_include`, `*_HAS_*`, `MRPT_VERSION >= ...`) only so it builds against dependency versions already released in the active ROS 2 distros, add it to "Compatibility gates" below (gate, dependency, first version with it, date). About once a month, check whether every active (non-EOL) ROS 2 distro ships that version (`ros/rosdistro` `<distro>/distribution.yaml`, then the binary sync); once all do, delete the fallback code and the entry.
+
 ## Determinism
 
 Required, and covered by `WindowOptimizer.IsBitwiseRepeatable`. The
@@ -1066,3 +1068,12 @@ on the mean of those same seven. None of them contains a stretch that can
 exercise a robustness parameter, so the screen could not have caught what it
 cost. A parameter whose purpose is what happens when things go wrong has to be
 screened on a mission where things go wrong.
+
+## Compatibility gates
+
+Last checked 2026-11-30, against the binary sync of humble, jazzy, kilted (active until its EOL is
+announced) and lyrical, and rosdistro for rolling (no synced binaries for its platform yet).
+
+| Gate | Used in | Provided by | First version | Added | In all active distros |
+|---|---|---|---|---|---|
+| `MP2P_ICP_HAS_MATCHING_DISTANCE_PROFILE` | `module/src/CtMapMatcher.cpp` | mp2p_icp | 2.13.0 | 2026-09-10 | yes: ready to remove |
