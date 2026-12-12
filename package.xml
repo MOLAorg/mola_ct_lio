@@ -12,7 +12,7 @@
 
   <depend>eigen</depend>
   <depend>mola_common</depend>
-  <depend version_gte="3.9.0">mola_kernel</depend> <!-- utils/OfflineReplay.h -->
+  <depend>mola_kernel</depend>
   <depend>mola_yaml</depend>
   <depend>mola_metric_maps</depend>
   <depend>mola_imu_preintegration</depend>

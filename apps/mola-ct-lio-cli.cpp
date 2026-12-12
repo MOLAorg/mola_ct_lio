@@ -18,8 +18,9 @@
  * bag readers, since this method is inertial.
  *
  * Every observation of every dataset entry is fed, in the order the dataset
- * holds them, through `mola::OfflineReplay`, so the inertial samples reach the
- * estimator before the scans whose segments they span. The estimator is
+ * holds them (through `mola::OfflineReplay`, when mola_kernel has it), so the
+ * inertial samples reach the estimator before the scans whose segments they
+ * span. The estimator is
  * synchronous, so there is nothing to drain: a call returns only once the scan
  * has been consumed.
  *
@@ -30,7 +31,6 @@
 #include <mola_ct_lio/CtLidarInertialOdometry.h>
 #include <mola_kernel/interfaces/OfflineDatasetSource.h>
 #include <mola_kernel/pretty_print_exception.h>
-#include <mola_kernel/utils/OfflineReplay.h>
 #include <mola_yaml/yaml_helpers.h>
 #include <mrpt/core/Clock.h>
 #include <mrpt/core/exceptions.h>
@@ -50,6 +50,11 @@
 #include <string>
 #include <thread>
 #include <vector>
+
+#if __has_include(<mola_kernel/utils/OfflineReplay.h>)
+#include <mola_kernel/utils/OfflineReplay.h>
+#define MOLA_CT_LIO_CLI_HAS_OFFLINE_REPLAY 1
+#endif
 
 #if defined(HAVE_MOLA_INPUT_MULRAN)
 #include <mola_input_mulran_dataset/MulranDataset.h>
@@ -512,20 +517,12 @@ int main_odometry(Cli & cli)
 
   std::cout << "\n";  // Needed for the VT100 codes below.
 
-  // Everything is fed, IMU included, in the order each entry holds it: this is
-  // a LiDAR-inertial method, and the inertial samples have to reach the
-  // estimator before the scans whose segments they span. Entries are read and
-  // loaded ahead of the estimator.
-  mola::OfflineReplay replay;
-  replay.add_source(dataset, 0, lastDatasetEntry);
-  replay.add_consumer(lio.get());
-
+  // After each dataset entry `i`:
   size_t nSteps = 0;
-  replay.after_step = [&](const mola::ReplayStep & step) {
+  const auto afterEntry = [&](size_t i) {
     nLidarFed = lio->scansProcessed();
 
     if (nSteps++ % 100 == 0) {
-      const size_t i = step.entry_index;
       const size_t N = (dataset->datasetSize() - 1);
       const double pc = N > 0 ? static_cast<double>(i) / static_cast<double>(N) : 1.0;
       const double tNow = mrpt::Clock::nowDouble();
@@ -539,10 +536,35 @@ int main_odometry(Cli & cli)
                      mrpt::system::formatTimeInterval(totalTime).c_str(), nLidarFed);
       std::cout.flush();
     }
-    return true;
   };
 
+  // Everything is fed, IMU included, in the order each entry holds it: this is
+  // a LiDAR-inertial method, and the inertial samples have to reach the
+  // estimator before the scans whose segments they span.
+#if defined(MOLA_CT_LIO_CLI_HAS_OFFLINE_REPLAY)
+  // Entries are read and loaded ahead of the estimator.
+  mola::OfflineReplay replay;
+  replay.add_source(dataset, 0, lastDatasetEntry);
+  replay.add_consumer(lio.get());
+  replay.after_step = [&](const mola::ReplayStep & step) {
+    afterEntry(step.entry_index);
+    return true;
+  };
   replay.run();
+#else
+  for (size_t i = 0; i < lastDatasetEntry; i++) {
+    const auto sf = dataset->datasetGetObservations(i);
+    ASSERT_(sf);
+    for (size_t k = 0; k < sf->size(); k++) {
+      const auto obs = sf->getObservationByIndex(k);
+      if (!obs) {
+        continue;
+      }
+      lio->onNewObservation(obs);
+    }
+    afterEntry(i);
+  }
+#endif
 
   // Flush the sliding window, so its last knots make it into the trajectory too.
   lio->finish();

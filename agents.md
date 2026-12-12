@@ -1074,4 +1074,6 @@ screened on a mission where things go wrong.
 Last checked 2026-11-30, against the binary sync of humble, jazzy, kilted (active until its EOL is
 announced) and lyrical, and rosdistro for rolling (no synced binaries for its platform yet).
 
-None.
+| Gate | Used in | Provided by | First version | Added | In all active distros |
+|---|---|---|---|---|---|
+| `__has_include(<mola_kernel/utils/OfflineReplay.h>)` (`MOLA_CT_LIO_CLI_HAS_OFFLINE_REPLAY`) | `mola-ct-lio-cli.cpp` | mola_kernel | 3.9.0 | 2026-12-12 | no: jazzy (3.4.0) |
