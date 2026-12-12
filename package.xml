@@ -16,7 +16,7 @@
   <depend>mola_yaml</depend>
   <depend>mola_metric_maps</depend>
   <depend>mola_imu_preintegration</depend>
-  <depend>mp2p_icp_map</depend>
+  <depend>mp2p_icp</depend> <!-- for its mp2p_icp_map library -->
   <depend>mrpt_maps</depend>
   <depend>mrpt_obs</depend>
   <depend>cli11</depend>
